@@ -142,11 +142,27 @@ address { margin-top: 1em; font: .91rem/1.53 var(--mono); overflow-wrap: anywher
 
 /* Research, CV and photographs */
 .direction, .gallery, .timeline, .year { border-top: 1px solid var(--line); padding-top: 1.55em; margin-top: 1.7em; }
-.direction { display: grid; grid-template-columns: 1fr 30%; align-items: center; gap: 1.8em; }
+.topic-index {
+  display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column; gap: .25em 3.5em; margin-top: 1.4em;
+}
+.topic-index a { display: flex; justify-content: space-between; gap: 1em; align-items: baseline; padding: .24em 0; }
+.topic-index span, .topic-papers time { font: 500 .82rem/1.4 var(--sans); color: var(--subtle); white-space: nowrap; }
+.direction { display: grid; grid-template-columns: 1fr 30%; align-items: center; gap: 1.4em 1.8em; }
 .direction h2 { font-size: 1.6rem; letter-spacing: -.015em; margin-bottom: .55em; }
-.direction img { background: white; border-radius: 3px; }
-.direction .related { font-size: 1rem; }
-.related span { color: var(--subtle); margin: 0 .18em; }
+.direction img, .schematic svg { background: white; border-radius: 3px; }
+.schematic { width: 100%; max-width: 315px; justify-self: center; }
+.schematic svg { display: block; width: 100%; height: auto; font: 20px "Source Serif", Georgia, serif; }
+.schematic figcaption { margin-top: .5em; font-size: .91rem; line-height: 1.4; text-align: center; }
+.topic-papers { grid-column: 1 / -1; }
+.topic-papers .section-head { margin-bottom: .4em; }
+.topic-papers .section-head a { font-size: .91rem; }
+.topic-papers li {
+  display: grid; grid-template-columns: 3em 1fr 10em; align-items: baseline;
+  gap: .15em 1em; padding: .63em 0; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.4;
+}
+.topic-papers .venue { justify-self: end; font-size: .93rem; color: var(--subtle); white-space: nowrap; }
+.topic-papers .venue::after { content: " ↗"; font-size: .8em; }
 .zoom { display: block; cursor: zoom-in; }
 .timeline dl { display: grid; grid-template-columns: 22% 1fr; row-gap: 1.6em; margin-top: 1.35em; }
 .timeline dt, figcaption { color: var(--subtle); }
@@ -214,6 +230,7 @@ dialog::backdrop { background: #0b142566; }
 
 @media (max-width: 940px) {
   .wrap { width: calc(100% - 54px); }
+  .topic-index { column-gap: 2em; }
   .nav-row, nav { gap: 1em; }
   .brand { font-size: 1.11rem; }
   .tools kbd { display: none; }
@@ -232,6 +249,7 @@ dialog::backdrop { background: #0b142566; }
   .profile { grid-template-columns: 1fr 222px; }
   address { font-size: .78rem; }
   .direction { grid-template-columns: 1fr; gap: 1.3em; }
+  .topic-index { grid-template-columns: 1fr; grid-template-rows: auto; grid-auto-flow: row; gap: .1em; }
   .direction .zoom { max-width: 385px; justify-self: center; }
   .direction#error-correction .zoom { max-width: 560px; }
   .matches { grid-template-columns: 1fr 1fr; }
@@ -254,6 +272,9 @@ dialog::backdrop { background: #0b142566; }
   .portrait { width: min(33%,144px); }
   address { margin: 0; font-size: clamp(.77rem,3.2vw,.91rem); line-height: 1.62; }
   .topics { margin-block: .85em 1.1em; }
+  .topic-index { margin-top: 1em; }
+  .topic-papers li { grid-template-columns: 2.5em 1fr; column-gap: .55em; }
+  .topic-papers .venue { grid-column: 2; justify-self: start; }
   .profiles { gap: .55em 1.15em; }
   .updates li { display: block; }
   .updates time { display: block; margin-bottom: .24em; font-size: .74rem; }
