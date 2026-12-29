@@ -47,8 +47,24 @@
   $(".tools").hidden = false;
   html.classList.add("enhanced");
 
-  // The list of papers in publications.html doubles as the search index.
+  // Use the paper links on the research page to index each paper by topic.
   const filter = $("#filter");
+  async function readPage(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(path);
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+  }
+  async function indexTopics() {
+    const byLink = new Map(papers.map(entry => [entry.href, entry]));
+    const research = $(".direction") ? document : await readPage("research.html");
+    for (const section of $$(".direction", research)) {
+      const topic = $("h2", section).textContent;
+      for (const link of $$(".topic-papers a", section)) {
+        const entry = byLink.get(link.getAttribute("href"));
+        if (entry) entry.keywords += " " + normalize(topic);
+      }
+    }
+  }
   const paperData = doc => $$(".paper", doc).map(paper => ({
     paper,
     title: $("h3", paper).textContent,
@@ -104,9 +120,12 @@
     ["Publications", "publications.html", "papers preprints arXiv Google Scholar"],
     ["Portfolio", "portfolio.html", "table tennis hiking photos"],
     ["Curriculum vitae", "cv.html", "CV PDF appointments education Tsinghua CUHK Penn State Boulder"],
-    ["Mixed-state phases", "research.html#mixed-states", "open systems symmetry breaking"],
-    ["Quantum error correction", "research.html#error-correction", "codes LDPC noise decoding memory"],
-    ["Crystalline topology", "research.html#crystalline-phases", "topological phases interacting fermions"]
+    ["Mixed-state phases", "research.html#mixed-states", "open systems strong to weak symmetry breaking fidelity hydrodynamics average symmetries SPT holography"],
+    ["Quantum error correction", "research.html#error-correction", "codes CSS LDPC noise decoding memory higher form toric code quantum double qudits"],
+    ["Crystalline topology", "research.html#crystalline-phases", "topological phases interacting fermions superconductors insulators Majorana modes"],
+    ["Subsystem symmetries and fractonic phases", "research.html#subsystem-symmetries", "symmetry higher order topology corner hinge"],
+    ["Measurements and quantum catalysts", "research.html#measurements", "catalysis cluster states boundary phase transitions entanglement circuits"],
+    ["High-temperature superconductivity in cuprates", "research.html#cuprates", "high Tc doped Mott insulator ARPES pseudogap Bi2212 spin excitations pair density wave t J model"]
   ].map(([title, href, tags]) => ({title, href, keywords: normalize(title + " " + tags)}));
 
   function showResults() {
@@ -142,23 +161,26 @@
     results.scrollTop = 0;
     $("#search-status").textContent = entries.length + (entries.length === 1 ? " result" : " results");
   }
-  async function openSearch() {
+  async function loadIndex() {
+    if (location.protocol === "file:") return;
+    try {
+      if (!papers.length) papers = paperData(await readPage("publications.html"));
+      await indexTopics();
+    } catch {
+      // Keep direct page links and any available citations usable offline.
+    }
+    if (filter) filterPapers();
+    if (search.open && query.value.trim()) showResults();
+  }
+  if (filter) loadIndex();
+  function openSearch() {
     if ($("dialog[open]")) return;
     toggleNav(false);
     query.value = "";
     showResults();
     search.showModal();
     query.focus();
-    if (papers.length || location.protocol === "file:") return;
-    try {
-      const response = await fetch("publications.html");
-      if (!response.ok) return;
-      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-      papers = paperData(doc);
-      if (search.open && query.value.trim()) showResults();
-    } catch {
-      // The direct link to the publication list still works offline.
-    }
+    if (!papers.length) loadIndex();
   }
   $("#open-search").addEventListener("click", openSearch);
   document.addEventListener("keydown", event => {
